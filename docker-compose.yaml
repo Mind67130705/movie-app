@@ -1,0 +1,43 @@
+version: '3.3'
+
+services:
+  # ------------------------------------
+  # 1. Web Service (PHP + Apache)
+  # ------------------------------------
+  web:
+    build: . # ใช้วิธีสร้าง image จาก Dockerfile ใน directory ปัจจุบัน
+    container_name: movie_web
+    ports:
+      - "8080:80" # map port 8080 ของ Host ไปยัง port 80 ของ Container
+    volumes:
+      - ./src:/var/www/html/ # map โฟลเดอร์ src/ ให้โค้ดถูกแก้ไขได้แบบ real-time
+    depends_on:
+      - db # ให้ db service เริ่มก่อน
+    environment:
+      # ส่งค่า Environment Variables ไปยัง PHP เพื่อใช้ในการเชื่อมต่อฐานข้อมูล
+      DB_HOST: db
+      DB_NAME: movie_db
+      DB_USER: movie_user
+      DB_PASS: supersecurepass
+      # ข้อมูลส่วนตัวสำหรับแสดงบนหน้าเว็บ
+      STUDENT_NAME: 'พิมพ์นิภา เอกจิตร'
+      STUDENT_NICKNAME: 'มายด์'
+      STUDENT_ID: '67130705'
+
+  # ------------------------------------
+  # 2. Database Service (MySQL)
+  # ------------------------------------
+  db:
+    image: mysql:8.0 # ใช้ MySQL 8.0
+    container_name: movie_db_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword 
+      MYSQL_DATABASE: movie_db          
+      MYSQL_USER: movie_user            
+      MYSQL_PASSWORD: supersecurepass   
+    volumes:
+      - mysql-data:/var/lib/mysql 
+      
+volumes:
+  mysql-data:
